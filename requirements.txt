@@ -1,0 +1,8 @@
+# Requirements for Karate Tournament Scoreboard
+# No external dependencies required - uses built-in tkinter
+
+# For building executable:
+pyinstaller>=5.0.0
+
+# Optional: For enhanced digital font display (if available)
+# pygame>=2.0.0
