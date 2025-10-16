@@ -12,9 +12,22 @@ class KarateScoreboard:
     def __init__(self, root):
         self.root = root
         self.root.title("Karate Tournament Scoreboard")
-        self.root.geometry("1400x900")
+        
+        # Responsive window sizing - get screen dimensions
+        screen_width = root.winfo_screenwidth()
+        screen_height = root.winfo_screenheight()
+        
+        # Use 85% of screen size for better responsiveness
+        window_width = int(screen_width * 0.85)
+        window_height = int(screen_height * 0.85)
+        
+        # Center the window
+        x = (screen_width - window_width) // 2
+        y = (screen_height - window_height) // 2
+        
+        self.root.geometry(f"{window_width}x{window_height}+{x}+{y}")
         self.root.configure(bg="#1e1e1e")  # Modern dark background
-        self.root.minsize(1200, 800)  # Set minimum size
+        self.root.minsize(1000, 700)  # Reduced minimum size for smaller screens
         
         # Application state
         self.timer_duration = 180  # 3 minutes default
@@ -54,22 +67,33 @@ class KarateScoreboard:
         # Fullscreen state
         self.is_fullscreen = False
         
+        # Input focus tracking
+        self.input_focused = False
+        
         self.setup_ui()
         self.start_timer_update()
         self.setup_keyboard_bindings()
         
     def setup_ui(self):
-        """Initialize the user interface"""
-        # Main container with modern styling
+        """Initialize the user interface with responsive design"""
+        # Get screen dimensions for responsive sizing
+        screen_width = self.root.winfo_screenwidth()
+        screen_height = self.root.winfo_screenheight()
+        
+        # Calculate responsive padding based on screen size
+        pad_x = max(5, int(screen_width * 0.01))  # 1% of screen width, minimum 5
+        pad_y = max(5, int(screen_height * 0.01))  # 1% of screen height, minimum 5
+        
+        # Main container with responsive styling
         main_frame = tk.Frame(self.root, bg="#1e1e1e")
-        main_frame.pack(fill=tk.BOTH, expand=True, padx=15, pady=15)
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=pad_x, pady=pad_y)
         
         # Header section
         self.create_header(main_frame)
         
-        # Split screen for Red vs Blue with modern spacing
+        # Split screen for Red vs Blue with responsive spacing
         split_frame = tk.Frame(main_frame, bg="#1e1e1e")
-        split_frame.pack(fill=tk.BOTH, expand=True, pady=(10, 0))
+        split_frame.pack(fill=tk.BOTH, expand=True, pady=(pad_y//2, 0))
         
         # Red side (AKA)
         self.create_competitor_side(split_frame, "RED", "#e74c3c", "left")
@@ -83,83 +107,79 @@ class KarateScoreboard:
     def create_header(self, parent):
         """Create the header with title and tatami info"""
         header_frame = tk.Frame(parent, bg="#2d2d2d", relief=tk.FLAT, bd=0)
-        header_frame.pack(fill=tk.X, pady=(0, 20))
+        header_frame.pack(fill=tk.X, pady=(0, 8))
         
-        # Main header container
-        header_container = tk.Frame(header_frame, bg="#2d2d2d")
-        header_container.pack(pady=15)
+        # Very compact header - single row layout
+        header_row = tk.Frame(header_frame, bg="#2d2d2d")
+        header_row.pack(pady=5)
         
-        # Tournament title section with modern styling
-        title_section = tk.Frame(header_container, bg="#2d2d2d")
-        title_section.pack(pady=(10, 15))
-        
-        tk.Label(title_section, text="🥋 Tournament", 
-                bg="#2d2d2d", fg="#bdc3c7", font=("Segoe UI", 14, "bold")).pack()
-        
-        self.title_entry = tk.Entry(title_section, font=("Segoe UI", 16, "bold"), width=35,
+        # Tournament title (smaller and inline)
+        self.title_entry = tk.Entry(header_row, font=("Segoe UI", 12, "bold"), width=25,
                                   justify=tk.CENTER, relief=tk.FLAT, bd=0, bg="#3d3d3d", 
                                   fg="white", insertbackground="white")
-        self.title_entry.pack(pady=8)
+        self.title_entry.pack(side=tk.LEFT, padx=10)
         self.title_entry.insert(0, "Karate Tournament Championship")
+        # Bind Enter key to unfocus and add visual focus feedback
+        self.title_entry.bind('<Return>', lambda e: self.root.focus_set())
+        self.title_entry.bind('<FocusIn>', lambda e: e.widget.configure(bg="#4d4d4d"))
+        self.title_entry.bind('<FocusOut>', lambda e: e.widget.configure(bg="#3d3d3d"))
         
-        # Tatami and controls section
-        controls_section = tk.Frame(header_container, bg="#2d2d2d")
-        controls_section.pack()
+        # Tatami (inline, smaller)
+        tk.Label(header_row, text="Tatami:", 
+                bg="#2d2d2d", fg="#bdc3c7", font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(20, 5))
         
-        # Tatami entry with modern styling
-        tatami_container = tk.Frame(controls_section, bg="#2d2d2d")
-        tatami_container.pack(side=tk.LEFT, padx=20)
-        
-        tk.Label(tatami_container, text="🏟 Tatami", 
-                bg="#2d2d2d", fg="#bdc3c7", font=("Segoe UI", 12, "bold")).pack()
-        
-        self.tatami_entry = tk.Entry(tatami_container, font=("Segoe UI", 14, "bold"), width=8,
+        self.tatami_entry = tk.Entry(header_row, font=("Segoe UI", 10, "bold"), width=4,
                                    justify=tk.CENTER, relief=tk.FLAT, bd=0, bg="#3d3d3d",
                                    fg="white", insertbackground="white")
-        self.tatami_entry.pack(pady=5)
+        self.tatami_entry.pack(side=tk.LEFT)
         self.tatami_entry.insert(0, "1")
-        
-        # Keyboard shortcuts info with modern styling
-        shortcuts_container = tk.Frame(controls_section, bg="#2d2d2d")
-        shortcuts_container.pack(side=tk.RIGHT, padx=20)
-        
-        tk.Label(shortcuts_container, text="⌨ Shortcuts", 
-                bg="#2d2d2d", fg="#bdc3c7", font=("Segoe UI", 12, "bold")).pack()
-        
-        shortcuts_text = tk.Label(shortcuts_container, 
-                                text="SPACE: Timer  •  1-3: Red  •  4-6: Blue  •  R: Reset All  •  T: Timer Reset\nF11: Fullscreen  •  ESC: Exit Fullscreen",
-                                bg="#2d2d2d", fg="#95a5a6", font=("Segoe UI", 9))
-        shortcuts_text.pack(pady=5)
+        # Bind Enter key to unfocus and add visual focus feedback
+        self.tatami_entry.bind('<Return>', lambda e: self.root.focus_set())
+        self.tatami_entry.bind('<FocusIn>', lambda e: e.widget.configure(bg="#4d4d4d"))
+        self.tatami_entry.bind('<FocusOut>', lambda e: e.widget.configure(bg="#3d3d3d"))
         
     def create_competitor_side(self, parent, side_name, color, side):
-        """Create competitor side UI (Red or Blue)"""
+        """Create responsive competitor side UI (Red or Blue)"""
+        # Calculate responsive spacing based on screen size
+        screen_width = self.root.winfo_screenwidth()
+        responsive_gap = max(4, int(screen_width * 0.005))  # 0.5% of screen width, minimum 4
+        
         # Modern side frame with gradient-like effect
         modern_color = "#d32f2f" if side_name == "RED" else "#1976d2"  # More vibrant modern colors
         side_frame = tk.Frame(parent, bg=modern_color, relief=tk.FLAT, bd=0, 
                             highlightthickness=6, highlightbackground=modern_color, 
                             highlightcolor=modern_color)
         if side == "left":
-            side_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 8))
+            side_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, responsive_gap))
         else:
-            side_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(8, 0))
+            side_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(responsive_gap, 0))
         
-        # Modern side header with better typography
+        # Responsive spacing based on screen size
+        screen_height = self.root.winfo_screenheight()
+        header_pady = max(8, int(screen_height * 0.02))  # 2% of screen height, minimum 8
+        section_pady = max(8, int(screen_height * 0.015))  # 1.5% of screen height, minimum 8
+        
+        # Modern side header with responsive typography
         header_frame = tk.Frame(side_frame, bg=modern_color)
-        header_frame.pack(pady=20)
+        header_frame.pack(pady=header_pady)
+        
+        # Responsive font sizes
+        title_size = max(20, int(screen_height * 0.03))  # Scale with screen height
+        subtitle_size = max(10, int(screen_height * 0.015))
         
         # Main title
         header = tk.Label(header_frame, text=f"{side_name}",
-                         bg=modern_color, fg="white", font=("Segoe UI", 28, "bold"))
+                         bg=modern_color, fg="white", font=("Segoe UI", title_size, "bold"))
         header.pack()
         
         # Subtitle
         subtitle = tk.Label(header_frame, text=f"({'AKA' if side_name == 'RED' else 'AO'})",
-                          bg=modern_color, fg="#f0f0f0", font=("Segoe UI", 14))
+                          bg=modern_color, fg="#f0f0f0", font=("Segoe UI", subtitle_size))
         subtitle.pack(pady=(2, 0))
         
-        # Modern player name section
+        # Modern player name section with responsive spacing
         name_frame = tk.Frame(side_frame, bg=modern_color)
-        name_frame.pack(pady=15)
+        name_frame.pack(pady=section_pady)
         
         tk.Label(name_frame, text="🥋 Fighter", bg=modern_color, fg="#f0f0f0", 
                 font=("Segoe UI", 12, "bold")).pack()
@@ -169,6 +189,10 @@ class KarateScoreboard:
                             fg="#2c3e50", insertbackground="#2c3e50")
         name_entry.pack(pady=8)
         name_entry.insert(0, f"{side_name.title()} Fighter")
+        # Bind Enter key to unfocus and add visual focus feedback
+        name_entry.bind('<Return>', lambda e: self.root.focus_set())
+        name_entry.bind('<FocusIn>', lambda e: e.widget.configure(bg="#f0f0f0"))
+        name_entry.bind('<FocusOut>', lambda e: e.widget.configure(bg="#ffffff"))
         
         if side_name == "RED":
             self.red_name_entry = name_entry
@@ -191,21 +215,31 @@ class KarateScoreboard:
             self.blue_side_frame = side_frame
         
     def create_score_section(self, parent, side_name, color):
-        """Create scoring controls and display"""
+        """Create responsive scoring controls and display"""
         modern_color = "#d32f2f" if side_name == "RED" else "#1976d2"
+        
+        # Responsive spacing
+        screen_height = self.root.winfo_screenheight()
+        section_pady = max(10, int(screen_height * 0.02))  # 2% of screen height
+        element_pady = max(8, int(screen_height * 0.015))  # 1.5% of screen height
+        
         score_frame = tk.Frame(parent, bg=modern_color)
-        score_frame.pack(pady=25)
+        score_frame.pack(pady=section_pady)
         
-        # Modern score header
+        # Responsive font sizes
+        header_size = max(12, int(screen_height * 0.018))
+        score_size = max(36, int(screen_height * 0.06))  # Scale score display
+        
+        # Modern score header with responsive font
         tk.Label(score_frame, text="⚡ SCORE", bg=modern_color, fg="#f0f0f0", 
-                font=("Segoe UI", 16, "bold")).pack()
+                font=("Segoe UI", header_size, "bold")).pack()
         
-        # Modern score display with better styling
+        # Modern score display with responsive styling
         score_var = self.red_score if side_name == "RED" else self.blue_score
         score_display = tk.Label(score_frame, textvariable=score_var, 
-                               bg="#ffffff", fg=modern_color, font=("Segoe UI", 56, "bold"),
-                               width=3, relief=tk.FLAT, bd=0, pady=15)
-        score_display.pack(pady=15)
+                               bg="#ffffff", fg=modern_color, font=("Segoe UI", score_size, "bold"),
+                               width=3, relief=tk.FLAT, bd=0, pady=element_pady)
+        score_display.pack(pady=element_pady)
         
         # Modern control buttons with better spacing
         controls_frame = tk.Frame(score_frame, bg=modern_color)
@@ -231,70 +265,102 @@ class KarateScoreboard:
                      relief=tk.FLAT, bd=0, pady=4).pack(side=tk.LEFT, padx=3)
         
     def create_penalties_section(self, parent, side_name, color):
-        """Create penalties toggles"""
+        """Create responsive penalties toggles"""
         modern_color = "#d32f2f" if side_name == "RED" else "#1976d2"
+        
+        # Responsive spacing
+        screen_height = self.root.winfo_screenheight()
+        # Use smaller paddings so the Senshu button remains visible on smaller displays
+        section_pady = max(4, int(screen_height * 0.008))  # smaller padding
+        element_pady = max(2, int(screen_height * 0.006))  # smaller inner padding
+        header_size = max(10, int(screen_height * 0.014))  # Responsive font
+        
         penalties_frame = tk.Frame(parent, bg=modern_color)
-        penalties_frame.pack(pady=15)
-        
+        penalties_frame.pack(pady=section_pady)
+
         tk.Label(penalties_frame, text="⚠ PENALTIES", bg=modern_color, fg="#f0f0f0",
-                font=("Segoe UI", 12, "bold")).pack()
-        
+                font=("Segoe UI", header_size, "bold")).pack()
+
         penalties_container = tk.Frame(penalties_frame, bg=modern_color)
-        penalties_container.pack(pady=8)
-        
+        # pack with minimal padding to reduce vertical height
+        penalties_container.pack(pady=element_pady)
+
         penalties = self.red_penalties if side_name == "RED" else self.blue_penalties
         penalty_names = ['C1', 'C2', 'C3', 'HC', 'H']
-        
+
         # Modern penalty buttons in single row
+        # create compact penalty buttons (smaller padx/pady)
         for penalty in penalty_names:
             btn = tk.Checkbutton(penalties_container, text=penalty, variable=penalties[penalty],
                                bg="#424242", fg="white", selectcolor="#ff5722",
-                               font=("Segoe UI", 10, "bold"), indicatoron=False,
-                               width=4, relief=tk.FLAT, bd=0, pady=4)
-            btn.pack(side=tk.LEFT, padx=2)
+                               font=("Segoe UI", 9, "bold"), indicatoron=False,
+                               width=3, relief=tk.FLAT, bd=0, pady=2)
+            btn.pack(side=tk.LEFT, padx=1, pady=1)
     
     def create_sensu_section(self, parent, side_name, color):
-        """Create sensu circle toggle"""
+        """Create responsive sensu circle toggle"""
         modern_color = "#d32f2f" if side_name == "RED" else "#1976d2"
+        # Responsive spacing - minimize vertical spacing to keep Senshu visible
+        screen_height = self.root.winfo_screenheight()
+        section_pady = max(3, int(screen_height * 0.006))
+        element_pady = max(2, int(screen_height * 0.004))
+        header_size = max(10, int(screen_height * 0.014))
+        button_size = max(14, int(screen_height * 0.02))
+
         sensu_frame = tk.Frame(parent, bg=modern_color)
-        sensu_frame.pack(pady=20)
-        
+        sensu_frame.pack(pady=section_pady)
+
         tk.Label(sensu_frame, text="🥇 SENSHU", bg=modern_color, fg="#f0f0f0",
-                font=("Segoe UI", 12, "bold")).pack()
-        
+                font=("Segoe UI", header_size, "bold")).pack()
+
         sensu_var = self.red_sensu if side_name == "RED" else self.blue_sensu
-        
+
         sensu_btn = tk.Checkbutton(sensu_frame, text="●", variable=sensu_var,
                                  bg="#424242", fg="white", selectcolor="#ffc107",
-                                 font=("Segoe UI", 24, "bold"), indicatoron=False,
-                                 width=4, height=1, relief=tk.FLAT, bd=0, pady=5)
-        sensu_btn.pack(pady=8)
+                                 font=("Segoe UI", button_size, "bold"), indicatoron=False,
+                                 width=2, height=1, relief=tk.FLAT, bd=0, pady=1)
+        sensu_btn.pack(pady=element_pady)
+
         
 
     
     def create_center_controls(self, parent):
-        """Create center control panel with timer"""
+        """Create responsive center control panel with timer"""
+        # Responsive spacing
+        screen_width = self.root.winfo_screenwidth()
+        screen_height = self.root.winfo_screenheight()
+        center_padx = max(10, int(screen_width * 0.015))  # 1.5% of screen width
+        center_pady = max(5, int(screen_height * 0.01))   # 1% of screen height
+        
         center_frame = tk.Frame(parent, bg="#1e1e1e", relief=tk.FLAT, bd=0)
-        center_frame.pack(side=tk.LEFT, fill=tk.Y, padx=20, pady=10)
+        center_frame.pack(side=tk.LEFT, fill=tk.Y, padx=center_padx, pady=center_pady)
         
-        # Timer section with modern styling
+        # Responsive timer styling
+        timer_pady = max(15, int(screen_height * 0.03))   # 3% of screen height
+        timer_padx = max(8, int(screen_width * 0.008))    # 0.8% of screen width
+        header_size = max(14, int(screen_height * 0.02))  # Responsive header font
+        timer_font_size = max(28, int(screen_height * 0.045))  # Responsive timer font
+        
+        # Timer section with responsive styling
         timer_frame = tk.Frame(center_frame, bg="#34495e", relief=tk.RAISED, bd=2)
-        timer_frame.pack(pady=30, padx=10, fill=tk.X)
+        timer_frame.pack(pady=timer_pady, padx=timer_padx, fill=tk.X)
         
-        # Timer header with modern styling
+        # Timer header with responsive styling
         header_frame = tk.Frame(timer_frame, bg="#34495e")
-        header_frame.pack(pady=(15, 10))
+        header_frame.pack(pady=(max(10, int(screen_height * 0.015)), max(8, int(screen_height * 0.01))))
         
         tk.Label(header_frame, text="⏱ TIMER", bg="#34495e", fg="#ecf0f1",
-                font=("Segoe UI", 18, "bold")).pack()
+                font=("Segoe UI", header_size, "bold")).pack()
         
-        # Modern timer display with better styling
+        # Responsive timer display
         display_frame = tk.Frame(timer_frame, bg="#34495e")
-        display_frame.pack(pady=(5, 15))
+        display_frame.pack(pady=(max(3, int(screen_height * 0.005)), max(10, int(screen_height * 0.015))))
         
         self.timer_display = tk.Label(display_frame, text=self.format_time(self.timer_remaining),
-                                    bg="#1a1a1a", fg="#00d4aa", font=("Consolas", 42, "bold"),
-                                    width=7, relief=tk.FLAT, bd=0, padx=15, pady=8)
+                                    bg="#1a1a1a", fg="#00d4aa", font=("Consolas", timer_font_size, "bold"),
+                                    width=7, relief=tk.FLAT, bd=0, 
+                                    padx=max(10, int(screen_width * 0.01)), 
+                                    pady=max(6, int(screen_height * 0.008)))
         self.timer_display.pack()
         
         # Modern duration controls
@@ -347,6 +413,9 @@ class KarateScoreboard:
                                 insertbackground="white")
         self.duration_entry.pack(side=tk.LEFT, padx=2)
         self.duration_entry.bind('<Return>', self.update_timer_duration)
+        # Add visual focus feedback for duration entry
+        self.duration_entry.bind('<FocusIn>', lambda e: e.widget.configure(bg="#3c4e60"))
+        self.duration_entry.bind('<FocusOut>', lambda e: e.widget.configure(bg="#2c3e50"))
         
         tk.Button(entry_frame, text="SET", 
                  command=self.on_set_duration_click,
@@ -395,7 +464,18 @@ class KarateScoreboard:
         self.root.focus_set()  # Make sure root can receive key events
     
     def on_key_press(self, event):
-        """Handle keyboard shortcuts"""
+        """Handle keyboard shortcuts - disabled when input fields are focused"""
+        # Check if any input field currently has focus
+        focused_widget = self.root.focus_get()
+        if isinstance(focused_widget, tk.Entry):
+            # If an Entry widget has focus, only handle Enter key to unfocus
+            if event.keysym == 'Return':
+                self.root.focus_set()  # Remove focus from input field
+                return 'break'
+            # Let normal typing happen in input fields
+            return
+            
+        # Normal shortcuts when no input field is focused
         if event.keysym == 'space':
             self.toggle_timer()
             return 'break'  # Prevent default space behavior
@@ -406,24 +486,24 @@ class KarateScoreboard:
             if self.is_fullscreen:
                 self.toggle_fullscreen()
             return 'break'
-        # Red scoring shortcuts (1, 2, 3) - only when timer is running
-        elif event.keysym == '1' and self.timer_running:
+        # Red scoring shortcuts (1, 2, 3)
+        elif event.keysym == '1':
             self.adjust_score("RED", 1)
             return 'break'
-        elif event.keysym == '2' and self.timer_running:
+        elif event.keysym == '2':
             self.adjust_score("RED", 2)
             return 'break'
-        elif event.keysym == '3' and self.timer_running:
+        elif event.keysym == '3':
             self.adjust_score("RED", 3)
             return 'break'
-        # Blue scoring shortcuts (4, 5, 6) - only when timer is running
-        elif event.keysym == '4' and self.timer_running:
+        # Blue scoring shortcuts (4, 5, 6)
+        elif event.keysym == '4':
             self.adjust_score("BLUE", 1)
             return 'break'
-        elif event.keysym == '5' and self.timer_running:
+        elif event.keysym == '5':
             self.adjust_score("BLUE", 2)
             return 'break'
-        elif event.keysym == '6' and self.timer_running:
+        elif event.keysym == '6':
             self.adjust_score("BLUE", 3)
             return 'break'
         # Reset shortcuts
@@ -432,6 +512,29 @@ class KarateScoreboard:
             return 'break'
         elif event.keysym.lower() == 't':
             self.reset_timer()
+            return 'break'
+
+        # Penalty shortcuts
+        # Red penalties: a, s, d, f, g => C1, C2, C3, HC, H
+        if event.keysym.lower() in ('a', 's', 'd', 'f', 'g'):
+            mapping = {'a': 'C1', 's': 'C2', 'd': 'C3', 'f': 'HC', 'g': 'H'}
+            penalty = mapping[event.keysym.lower()]
+            self.toggle_penalty('RED', penalty)
+            return 'break'
+
+        # Blue penalties: z, x, c, v, b => C1, C2, C3, HC, H
+        if event.keysym.lower() in ('z', 'x', 'c', 'v', 'b'):
+            mapping = {'z': 'C1', 'x': 'C2', 'c': 'C3', 'v': 'HC', 'b': 'H'}
+            penalty = mapping[event.keysym.lower()]
+            self.toggle_penalty('BLUE', penalty)
+            return 'break'
+
+        # Senshu shortcuts: red 'u', blue 'i'
+        if event.keysym.lower() == 'u':
+            self.toggle_senshu('RED')
+            return 'break'
+        if event.keysym.lower() == 'i':
+            self.toggle_senshu('BLUE')
             return 'break'
     
     def toggle_timer(self):
@@ -450,10 +553,6 @@ class KarateScoreboard:
     
     def adjust_score(self, side, amount):
         """Adjust score with bounds checking (0-9) and auto-winner at 9"""
-        # Only allow scoring when timer is running
-        if not self.timer_running:
-            return
-            
         if side == "RED":
             new_score = max(0, min(9, self.red_score.get() + amount))
             self.red_score.set(new_score)
@@ -464,6 +563,26 @@ class KarateScoreboard:
             self.blue_score.set(new_score)
             if new_score == 9:
                 self.declare_winner("BLUE")
+
+    def toggle_penalty(self, side, penalty_name):
+        """Toggle a penalty checkbox programmatically"""
+        if side == 'RED':
+            penalty_var = self.red_penalties.get(penalty_name)
+        else:
+            penalty_var = self.blue_penalties.get(penalty_name)
+        if penalty_var is not None:
+            penalty_var.set(not penalty_var.get())
+
+    def toggle_senshu(self, side):
+        """Toggle senshu for given side and ensure only one senshu active"""
+        if side == 'RED':
+            self.red_sensu.set(not self.red_sensu.get())
+            if self.red_sensu.get():
+                self.blue_sensu.set(False)
+        else:
+            self.blue_sensu.set(not self.blue_sensu.get())
+            if self.blue_sensu.get():
+                self.red_sensu.set(False)
     
     def declare_winner(self, side):
         """Declare a winner and stop timer"""
@@ -486,15 +605,19 @@ class KarateScoreboard:
         self.blink_winner_border(side)
     
     def stop_winner_blink(self):
-        """Stop winner blinking animation and restore original border color"""
+        """Stop winner blinking animation and restore original border colors"""
         self.winner_blink_active = False
+        
+        # Always restore both frames to their default colors (safer approach)
+        self.red_side_frame.configure(highlightbackground="#d32f2f", highlightcolor="#d32f2f")
+        self.blue_side_frame.configure(highlightbackground="#1976d2", highlightcolor="#1976d2")
+        
+        # Clear winner side reference
         if hasattr(self, 'winner_side'):
-            frame = self.red_side_frame if self.winner_side == "RED" else self.blue_side_frame
-            frame.configure(highlightbackground=self.original_border_color, 
-                          highlightcolor=self.original_border_color)
+            delattr(self, 'winner_side')
     
     def blink_winner_border(self, side):
-        """Animate winner border blinking with white border (color only, no size change)"""
+        # Winner blinking animation with white border (color only, no size change)
         if not self.winner_blink_active:
             return
             
@@ -511,6 +634,37 @@ class KarateScoreboard:
             frame.configure(highlightbackground="white", highlightcolor="white")
         
         self.root.after(500, lambda: self.blink_winner_border(side))
+    
+    def start_tie_blink(self):
+        """Start tie blinking animation for both sides"""
+        self.winner_blink_active = True
+        self.winner_side = "TIE"
+        # Store original colors for both sides
+        self.original_red_color = "#d32f2f"
+        self.original_blue_color = "#1976d2"
+        self.blink_tie_borders()
+    
+    def blink_tie_borders(self):
+        """Animate both borders blinking simultaneously for tie"""
+        if not self.winner_blink_active:
+            return
+        
+        # Get current state of red frame
+        red_highlight = self.red_side_frame.cget("highlightbackground")
+        
+        # Toggle both frames together
+        if red_highlight == "white":
+            # Restore original colors for both
+            self.red_side_frame.configure(highlightbackground=self.original_red_color, 
+                                        highlightcolor=self.original_red_color)
+            self.blue_side_frame.configure(highlightbackground=self.original_blue_color, 
+                                         highlightcolor=self.original_blue_color)
+        else:
+            # Apply white border to both
+            self.red_side_frame.configure(highlightbackground="white", highlightcolor="white")
+            self.blue_side_frame.configure(highlightbackground="white", highlightcolor="white")
+        
+        self.root.after(500, self.blink_tie_borders)
     
     def format_time(self, seconds):
         """Format time as MM:SS"""
@@ -588,7 +742,7 @@ class KarateScoreboard:
             self.root.after(0, self.on_timer_finished)
     
     def on_timer_finished(self):
-        """Handle timer finished - auto-detect winner"""
+        """Handle timer finished - auto-detect winner or tie"""
         red_score = self.red_score.get()
         blue_score = self.blue_score.get()
         
@@ -600,6 +754,11 @@ class KarateScoreboard:
             self.blue_winner.set(True)
             self.red_winner.set(False)
             self.start_winner_blink("BLUE")
+        else:
+            # Tie - both sides are winners
+            self.red_winner.set(True)
+            self.blue_winner.set(True)
+            self.start_tie_blink()
     
     def start_timer_update(self):
         """Start timer display update loop"""
@@ -634,10 +793,14 @@ class KarateScoreboard:
         self.red_sensu.set(False)
         self.blue_sensu.set(False)
         
-        # Reset winners
+        # Reset winners and stop any blinking animation
         self.red_winner.set(False)
         self.blue_winner.set(False)
-        self.stop_winner_blink()
+        
+        # Stop winner blinking and ensure borders are reset
+        self.winner_blink_active = False
+        self.red_side_frame.configure(highlightbackground="#d32f2f", highlightcolor="#d32f2f")
+        self.blue_side_frame.configure(highlightbackground="#1976d2", highlightcolor="#1976d2")
         
         # Reset timer
         self.reset_timer()

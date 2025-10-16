@@ -1,29 +1,30 @@
-# Build Instructions for Karate Tournament Scoreboard
+# Karate Scoreboard - Executable Building Guide
+
+This guide explains how to create standalone executables for different operating systems that run without Python installed.
+
+## Prerequisites
+
+- Python 3.8 or higher installed
+- PyInstaller package (`pip install pyinstaller`)
 
 ## Quick Build (Windows)
 
-1. **Install PyInstaller** (if not already installed):
-   ```bash
-   pip install pyinstaller
-   ```
+**Option 1: Use the automated script (Recommended)**
+```batch
+build_windows.bat
+```
 
-2. **Build executable**:
-   ```bash
-   pyinstaller --onefile --windowed --name=KarateScoreboard main.py
-   ```
-
-3. **Find executable** in the `dist` folder
-
-## Alternative Methods
-
-### Using the build script:
+**Option 2: Manual build**
 ```bash
-python build_exe.py
+pyinstaller --onefile --windowed --name="KarateScoreboard" main.py
 ```
 
-### Using the batch file (Windows):
-```
-build.bat
+## Alternative Methods for Other Platforms
+
+### macOS/Linux Build Script:
+```bash
+chmod +x build_unix.sh
+./build_unix.sh
 ```
 
 ## Cross-Platform Building
@@ -55,12 +56,40 @@ pyinstaller --onefile --windowed --name=KarateScoreboard main.py
 - **macOS**: 15-20 MB
 - **Linux**: 12-15 MB
 
+## Output Files
+
+After building, you'll find the executable in the `dist/` folder:
+
+- **Windows**: `dist/KarateScoreboard.exe` (~11 MB)
+- **macOS**: `dist/KarateScoreboard` (app bundle)
+- **Linux**: `dist/KarateScoreboard` (binary)
+
 ## Distribution
 
-After building, the `dist` folder contains everything needed for distribution:
-- Copy the entire `dist` folder for sharing
-- No additional files or dependencies required
-- Users can run the executable directly
+### Windows
+- Share `KarateScoreboard.exe` with anyone
+- **No Python installation needed on target systems**
+- Works on Windows 7, 8, 10, 11 (64-bit)
+- Simply double-click to run
+
+### macOS
+- Share the `KarateScoreboard` file
+- May need to right-click → Open to bypass Gatekeeper
+- Works on macOS 10.12+ (64-bit)
+
+### Linux
+- Share the `KarateScoreboard` binary
+- Make executable: `chmod +x KarateScoreboard`
+- Works on most modern Linux distributions
+
+## Cross-Platform Building
+
+**Important**: You must build on the target platform:
+- Build Windows .exe on Windows
+- Build macOS app on macOS  
+- Build Linux binary on Linux
+
+PyInstaller cannot cross-compile between different operating systems.
 
 ## Troubleshooting Build Issues
 

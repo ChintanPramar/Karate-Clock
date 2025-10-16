@@ -4,10 +4,11 @@ A Python-based digital scoreboard for karate tournaments with full scoring, timi
 
 ## Features
 
-- **Modern Flat Design**: Complete UI overhaul with contemporary styling and dark theme
+- **Responsive Design**: Automatically adapts to different screen sizes and resolutions
+- **Modern Flat Design**: Complete UI overhaul with contemporary styling and dark theme  
 - **Split-screen layout**: Red (AKA) vs Blue (AO) competitors with vibrant modern colors
 - **Fullscreen Support**: Press F11 to toggle fullscreen mode for tournaments
-- **Keyboard Scoring**: Quick scoring with number keys (1-3 for Red, 4-6 for Blue)
+- **Smart Keyboard Scoring**: Number keys (1,2,3 for Red, 4,5,6 for Blue) with intelligent input field detection
 - **Adjustable timer**: Configurable duration with preset buttons (0.5m-5m) and custom min.sec entry
 - **Scoring system**: Scores from 0-9 with modern UI and keyboard shortcuts
 - **Automatic winner**: First fighter to reach 9 points wins immediately
@@ -16,7 +17,8 @@ A Python-based digital scoreboard for karate tournaments with full scoring, timi
 - **Editable fields**: Tournament title, tatami number, and fighter names with modern styling
 - **Winner features**:
   - Automatic winner detection (first to 9 points or highest score at timeout)
-  - White border blinking animation for winning side
+  - TIE detection (both sides blink when scores are equal at timeout)
+  - White border blinking animation for winning side(s)
   - No intrusive popups - clean winner indication
 
 ## Requirements
@@ -26,10 +28,17 @@ A Python-based digital scoreboard for karate tournaments with full scoring, timi
 
 ## Installation
 
-### Option 1: Ready-to-Run Executable (Recommended)
+### Option 1: Standalone Executable (Recommended)
+**No Python Installation Required!**
+
+**Windows:**
 - Download `KarateScoreboard.exe` from the `dist` folder
-- No Python installation required
-- Double-click to run on any Windows 10/11 system
+- Double-click to run on any Windows 7/8/10/11 system (64-bit)
+- File size: ~11 MB
+
+**macOS/Linux:**
+- Use the build scripts to create executables for your platform
+- See `BUILD_GUIDE.md` for detailed instructions
 
 ### Option 2: Run from Source Code
 1. Clone or download this repository
@@ -38,9 +47,11 @@ A Python-based digital scoreboard for karate tournaments with full scoring, timi
 
 ## Usage
 
-### Using the Executable:
-- Double-click `KarateScoreboard.exe`
+### Using the Standalone Executable:
+- **Windows**: Double-click `KarateScoreboard.exe`
+- **macOS/Linux**: Run `./KarateScoreboard` from terminal
 - Press F11 for fullscreen tournament mode
+- **No Python installation required!**
 
 ### Running from Source:
 ```bash
@@ -48,10 +59,18 @@ python main.py
 ```
 
 ### Building Your Own Executable:
-```bash
-pip install pyinstaller
-pyinstaller --onefile --windowed --name=KarateScoreboard main.py
+**Windows:**
+```batch
+build_windows.bat
 ```
+
+**macOS/Linux:**
+```bash
+chmod +x build_unix.sh
+./build_unix.sh
+```
+
+See `BUILD_GUIDE.md` for detailed building instructions.
 
 ### Controls
 
@@ -64,14 +83,15 @@ pyinstaller --onefile --windowed --name=KarateScoreboard main.py
 
 ### Keyboard Shortcuts
 
-- **Spacebar**: Start/Pause timer
+- **Spacebar**: Start/Pause timer (disabled when typing in input fields)
 - **F11**: Toggle fullscreen mode
 - **ESC**: Exit fullscreen mode
-- **1, 2, 3**: Add 1, 2, or 3 points to Red fighter (only when timer is running)
-- **4, 5, 6**: Add 1, 2, or 3 points to Blue fighter (only when timer is running)
-- **R**: Reset All (scores, penalties, timer)
-- **T**: Reset Timer only
-- **Enter** in duration field: Updates timer duration (supports min.sec format like 3.30 for 3:30)
+- **1, 2, 3**: Add 1, 2, or 3 points to Red fighter (disabled when typing)
+- **4, 5, 6**: Add 1, 2, or 3 points to Blue fighter (disabled when typing)
+- **R**: Reset All (scores, penalties, timer) (disabled when typing)
+- **T**: Reset Timer only (disabled when typing)
+- **Enter** in any input field: Unfocus input and re-enable shortcuts
+- **Enter** in duration field: Updates timer duration and unfocuses (supports min.sec format like 3.30 for 3:30)
 
 ### Duration Input Format
 
@@ -82,9 +102,11 @@ pyinstaller --onefile --windowed --name=KarateScoreboard main.py
 ### Scoring Rules
 
 - Score range: 0-9 points
-- **Scoring restriction**: Can only score when timer is running
+- **Flexible scoring**: Can score at any time (no timer restrictions)
 - **Automatic winner**: First to reach 9 points wins immediately
-- **Timeout winner**: Highest score when timer expires wins
+- **Timeout results**: 
+  - Higher score wins (border blinks on winning side)
+  - Equal scores = TIE (both sides blink simultaneously)
 - Manual +/- buttons and keyboard shortcuts available
 
 ## Technical Details
